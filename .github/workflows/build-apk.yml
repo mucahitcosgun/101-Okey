@@ -32,39 +32,7 @@ steps:
       elif [ -f okey101.html ]; then
         cp okey101.html www/index.html
       fi
-      [ -f c.jpeg ] && cp c.jpeg www/ || trname: Build Android APK
-
-on:
-push:
-branches: [ "main" ]
-workflow_dispatch:
-
-jobs:
-build-apk:
-runs-on: ubuntu-latest
-
-steps:
-  - name: Depoyu indir
-    uses: actions/checkout@v4
-
-  - name: Node.js kur
-    uses: actions/setup-node@v4
-    with:
-      node-version: 20
-
-  - name: Java 17 kur
-    uses: actions/setup-java@v4
-    with:
-      distribution: 'temurin'
-      java-version: '17'
-
-  - name: Web dosyalarını hazırla (www klasörü)
-    run: |
-      mkdir -p www
-      if [ -f index.html ]; then
-        cp index.html www/index.html
-      elif [ -f okey101.html ]; then
-        cp okey101.html www/index.htmlue
+      [ -f c.jpeg ] && cp c.jpeg www/ || true
       [ -f ht.jpg ] && cp ht.jpg www/ || true
       [ -f manifest.json ] && cp manifest.json www/ || true
 
