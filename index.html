@@ -358,11 +358,10 @@
         </div>
       </div>
 
-      <!-- ORTA TAHTA -->
+      <!-- ORTA TAHTA (SERİLER + BİLGİ/GÖSTERGE/DESTE + ÇİFTLER) -->
       <div class="flex-1 flex flex-col gap-1 min-w-0 min-h-0">
-
         <div class="flex flex-row items-stretch gap-1 flex-1 min-w-0 min-h-0">
-          <!-- 1) SOLDA (~3/4): İKİ PARÇALI (SOL 1-13 + SAĞ 1-13) SERİ ALANI -->
+          <!-- 1) SOL & SAĞ SERİ/GRUP TAHTALARI -->
           <div class="flex-1 flex flex-row gap-1 min-w-0 min-h-0">
             <div class="flex-1 rounded-xl border-2 border-blue-900 bg-white overflow-hidden flex flex-col shadow-xl min-w-0 min-h-0">
               <div id="gridHeaderLeft" class="grid bg-blue-900 text-white text-[8px] font-black text-center py-0.5 border-b border-blue-950 shrink-0" style="grid-template-columns: repeat(13, minmax(0, 1fr));"></div>
@@ -374,8 +373,8 @@
             </div>
           </div>
 
-          <!-- 2) SAĞ-ORTA: OYUN ÖZELLİKLERİ BAŞLIKLARI + GÖSTERGE + DESTE -->
-          <div class="w-[62px] sm:w-[74px] shrink-0 flex flex-col items-center justify-between gap-1 py-0.5">
+          <!-- 2) SAĞ-ORTA: OYUN ÖZELLİKLERİ BAŞLIKLARI + GÖSTERGE & DESTE (YAN YANA) -->
+          <div class="w-[70px] sm:w-[82px] shrink-0 flex flex-col items-center justify-between gap-1 py-0.5">
             <div class="w-full flex flex-col gap-0.5 text-center">
               <div id="infoTeam" class="w-full py-0.5 px-1 rounded bg-slate-900/90 border border-slate-500/70 text-[8px] sm:text-[9px] font-extrabold text-white shadow">Tek</div>
               <div id="infoHelp" class="w-full py-0.5 px-1 rounded bg-emerald-700 border border-emerald-400/70 text-[8px] sm:text-[9px] font-extrabold text-white shadow">Yardımlı</div>
@@ -383,15 +382,17 @@
               <div id="infoRound" class="w-full py-0.5 px-1 rounded bg-slate-800 border border-slate-400/70 text-[8px] sm:text-[9px] font-extrabold text-amber-200 shadow">1/3 El</div>
             </div>
 
-            <div class="flex flex-col items-center gap-1 my-auto">
+            <div class="flex flex-row items-end justify-center gap-1.5 my-auto w-full">
               <div class="flex flex-col items-center gap-0.5">
-                <span class="text-[7px] font-bold text-amber-200 uppercase">Gösterge</span>
-                <div id="indicatorContainer" class="scale-105"></div>
+                <span class="text-[7px] font-bold text-amber-200 uppercase leading-none">Gösterge</span>
+                <div id="indicatorContainer" class="flex items-center justify-center h-[24px] min-w-[22px]"></div>
               </div>
-              <button id="btnDrawCenter" class="w-11 h-12 sm:w-12 sm:h-14 rounded-lg bg-gradient-to-b from-slate-100 to-slate-300 border-2 border-amber-400 text-slate-950 font-black text-xs shadow-lg hover:brightness-105 cursor-pointer flex flex-col items-center justify-center leading-tight" title="Desteden taş çek">
-                <span class="text-[9px] text-slate-600">🂠</span>
-                <span id="deckCount" class="text-xs font-black">0</span>
-              </button>
+              <div class="flex flex-col items-center gap-0.5">
+                <span class="text-[7px] font-bold text-sky-200 uppercase leading-none">Deste</span>
+                <button id="btnDrawCenter" class="h-[24px] min-w-[28px] px-1 rounded bg-gradient-to-b from-slate-100 to-slate-300 border border-amber-400 text-slate-950 font-black text-[10px] shadow hover:brightness-105 cursor-pointer flex items-center justify-center leading-none" title="Desteden taş çek">
+                  <span id="deckCount">0</span>
+                </button>
+              </div>
             </div>
 
             <div class="text-[7px] text-center font-bold text-emerald-200 leading-tight">
