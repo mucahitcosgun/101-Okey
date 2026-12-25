@@ -398,6 +398,32 @@
     <div id="penaltyBannerText" class="text-base sm:text-lg font-black text-yellow-200 leading-snug"></div>
   </div>
 
+  <!-- ONLINE BEKLEME ODASI & 3-2-1 GERİ SAYIM OVERLAY -->
+  <div id="onlineLobbyOverlay" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-slate-900/95 border-2 border-amber-400/60 rounded-2xl max-w-md w-full p-5 shadow-2xl flex flex-col items-center gap-4 text-center">
+      <div class="text-lg font-black text-amber-300">🌐 Online Masa — Oyuncular Bekleniyor</div>
+      <div class="px-3 py-1 rounded-full bg-sky-900/80 border border-sky-400/50 text-xs font-bold text-sky-200">
+        Davet Kodu: <span id="lobbyInviteCode" class="font-black text-white tracking-widest">------</span>
+      </div>
+
+      <div id="lobbySeats" class="w-full grid grid-cols-2 gap-2.5 text-xs"></div>
+
+      <div id="lobbyCountdownWrap" class="hidden flex flex-col items-center gap-1 py-2">
+        <div class="text-sm font-black text-emerald-300">4 kişi tamamlandı! Oyun başlıyor...</div>
+        <div id="lobbyCountdownNum" class="text-6xl font-black text-yellow-300 drop-shadow-[0_0_20px_rgba(253,224,71,0.65)] leading-none">3</div>
+      </div>
+
+      <div id="lobbyStatusText" class="text-xs text-slate-300 font-semibold">
+        Diğer oyuncular katılmadan oyun başlamaz (<span id="lobbyCount">1</span>/4)
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2 w-full">
+        <button id="btnLobbyAddBot" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-black text-white shadow cursor-pointer">+ Oyuncu Katılsın (Test)</button>
+        <button id="btnLobbyLeave" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold text-slate-200 cursor-pointer">Masadan Ayrıl</button>
+      </div>
+    </div>
+  </div>
+
   <!-- KÜÇÜK TOAST -->
   <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900/95 border border-amber-400/50 text-xs font-bold text-amber-200 shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
@@ -614,6 +640,9 @@
     const state = {
       config: { totalRounds: 3, help: true, katlamali: true, isTeam: false },
       profile: { name: '', avatar: 'https://api.dicebear.com/9.x/thumbs/svg?seed=Oyuncu', ready: false },
+      isOnlineMode: false,
+      lobbyPlayers: [false, false, false, false],
+      lobbyTimer: null,
       inviteCode: '',
       round: 1,
       turn: 0,
@@ -2127,10 +2156,22 @@
       document.getElementById('landingOnlineBtns').classList.add('hidden');
       document.getElementById('landingMainBtns').classList.remove('hidden');
     });
-    on('btnModeOffline', 'click', () => openSetupCard('📴 İnternetsiz Oyun', true, false));
-    on('btnOnlineCreate', 'click', () => openSetupCard('➕ Online Oda Oluştur', true, false));
-    on('btnOnlineJoin', 'click', () => openSetupCard('🔑 Odaya Bağlan', false, true));
-    on('btnOnlineRandom', 'click', () => openSetupCard('🎲 Rastgele Oyna', true, false));
+    on('btnModeOffline', 'click', () => {
+      state.isOnlineMode = false;
+      openSetupCard('📴 İnternetsiz Oyun', true, false);
+    });
+    on('btnOnlineCreate', 'click', () => {
+      state.isOnlineMode = true;
+      openSetupCard('➕ Online Oda Oluştur', true, false);
+    });
+    on('btnOnlineJoin', 'click', () => {
+      state.isOnlineMode = true;
+      openSetupCard('🔑 Odaya Bağlan', false, true);
+    });
+    on('btnOnlineRandom', 'click', () => {
+      state.isOnlineMode = true;
+      openSetupCard('🎲 Rastgele Oyna', true, false);
+    });
     on('btnSetupBack', 'click', () => {
       document.getElementById('setupCard').classList.add('hidden');
       document.getElementById('landingStep').classList.remove('hidden');
@@ -2190,7 +2231,89 @@
       inv.textContent = `Kod: ${state.inviteCode}`;
       inv.classList.remove('hidden');
       document.getElementById('setupModal').classList.add('hidden');
-      startNewRound();
+      if (state.isOnlineMode) {
+        openOnlineLobby();
+      } else {
+        startNewRound();
+      }
+    });
+
+    function openOnlineLobby() {
+      clearInterval(state.lobbyTimer);
+      state.lobbyPlayers = [true, false, false, false];
+      document.getElementById('lobbyInviteCode').textContent = state.inviteCode;
+      document.getElementById('lobbyCountdownWrap').classList.add('hidden');
+      document.getElementById('lobbyStatusText').classList.remove('hidden');
+      document.getElementById('btnLobbyAddBot').classList.remove('hidden');
+      document.getElementById('onlineLobbyOverlay').classList.remove('hidden');
+      renderLobbySeats();
+    }
+
+    function renderLobbySeats() {
+      const seatNames = [
+        state.profile.name || 'Sen (Güney)',
+        'Cihan (Batı)',
+        'Ahmet (Kuzey)',
+        'Ayşe (Doğu)',
+      ];
+      const box = document.getElementById('lobbySeats');
+      box.innerHTML = state.lobbyPlayers.map((joined, i) => `
+        <div class="rounded-xl p-2.5 border ${joined ? 'bg-emerald-900/50 border-emerald-400/60' : 'bg-slate-800/70 border-slate-600 border-dashed'} flex flex-col items-center gap-1">
+          <div class="font-black ${joined ? 'text-emerald-300' : 'text-slate-400'}">${joined ? seatNames[i] : 'Bekleniyor...'}</div>
+          <div class="text-[10px] ${joined ? 'text-amber-200' : 'text-slate-500'}">${joined ? 'Hazır ✓' : 'Boş Koltuk'}</div>
+        </div>
+      `).join('');
+      const count = state.lobbyPlayers.filter(Boolean).length;
+      document.getElementById('lobbyCount').textContent = count;
+
+      // Arka plandaki masa oyuncu kartlarını da güncelle
+      for (let i = 1; i < 4; i++) {
+        const nameEl = document.getElementById(`name${i}`);
+        if (nameEl) nameEl.textContent = state.lobbyPlayers[i] ? seatNames[i] : 'Bekleniyor...';
+      }
+
+      if (count === 4) {
+        startLobbyCountdown();
+      }
+    }
+
+    function startLobbyCountdown() {
+      document.getElementById('btnLobbyAddBot').classList.add('hidden');
+      document.getElementById('lobbyStatusText').classList.add('hidden');
+      const wrap = document.getElementById('lobbyCountdownWrap');
+      const numEl = document.getElementById('lobbyCountdownNum');
+      wrap.classList.remove('hidden');
+      let sec = 3;
+      numEl.textContent = sec;
+      playTileSound('open');
+      clearInterval(state.lobbyTimer);
+      state.lobbyTimer = setInterval(() => {
+        sec -= 1;
+        if (sec > 0) {
+          numEl.textContent = sec;
+          playTileSound('tap');
+        } else {
+          clearInterval(state.lobbyTimer);
+          document.getElementById('onlineLobbyOverlay').classList.add('hidden');
+          startNewRound();
+        }
+      }, 1000);
+    }
+
+    on('btnLobbyAddBot', 'click', () => {
+      const nextEmpty = state.lobbyPlayers.findIndex(x => !x);
+      if (nextEmpty === -1) return;
+      state.lobbyPlayers[nextEmpty] = true;
+      playTileSound('tap');
+      renderLobbySeats();
+    });
+
+    on('btnLobbyLeave', 'click', () => {
+      clearInterval(state.lobbyTimer);
+      document.getElementById('onlineLobbyOverlay').classList.add('hidden');
+      document.getElementById('setupModal').classList.remove('hidden');
+      document.getElementById('setupCard').classList.add('hidden');
+      document.getElementById('landingStep').classList.remove('hidden');
     });
   </script>
 </body>
