@@ -1,57 +1,58 @@
 name: Build Android APK
 
 on:
-push:
-branches: [ "main" ]
-workflow_dispatch:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
 
 jobs:
-build-apk:
-runs-on: ubuntu-latest
+  build-apk:
+    runs-on: ubuntu-latest
 
-steps:
-  - name: Depoyu indir
-    uses: actions/checkout@v4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-  - name: Node.js kur
-    uses: actions/setup-node@v4
-    with:
-      node-version: 20
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
 
-  - name: Java 17 kur
-    uses: actions/setup-java@v4
-    with:
-      distribution: 'temurin'
-      java-version: '17'
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
 
-  - name: Web dosyalarını hazırla (www klasörü)
-    run: |
-      mkdir -p www
-      if [ -f index.html ]; then
-        cp index.html www/index.html
-      elif [ -f okey101.html ]; then
-        cp okey101.html www/index.html
-      fi
-      [ -f c.jpeg ] && cp c.jpeg www/ || true
-      [ -f ht.jpg ] && cp ht.jpg www/ || true
-      [ -f manifest.json ] && cp manifest.json www/ || true
+      - name: Prepare web files
+        run: |
+          mkdir -p www
+          if [ -f index.html ]; then
+            cp index.html www/index.html
+          elif [ -f okey101.html ]; then
+            cp okey101.html www/index.html
+          fi
+          [ -f c.jpeg ] && cp c.jpeg www/ || true
+          [ -f ht.jpg ] && cp ht.jpg www/ || true
+          [ -f manifest.json ] && cp manifest.json www/ || true
 
-  - name: Capacitor projesini oluştur
-    run: |
-      npm init -y
-      npm install @capacitor/core @capacitor/cli @capacitor/android
-      npx cap init "101 Okey Online" "com.merkan.okey101" --web-dir=www
-      npx cap add android
-      npx cap sync android
+      - name: Setup Capacitor
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "101 Okey Online" "com.merkan.okey101" --web-dir=www
+          npx cap add android
+          npx cap sync android
 
-  - name: Android APK derle (Debug APK)
-    run: |
-      cd android
-      chmod +x gradlew
-      ./gradlew assembleDebug
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
-  - name: APK dosyasını indirilebilir olarak yükle
-    uses: actions/upload-artifact@v4
-    with:
-      name: 101-Okey-APK
-      path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: 101-Okey-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
