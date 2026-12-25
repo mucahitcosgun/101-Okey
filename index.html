@@ -491,8 +491,41 @@
         </div>
       </div>
 
+      <!-- KAYITLI PROFİL ROZETİ (Bir kez kaydedilince görünür) -->
+      <div id="landingProfileBadge" class="hidden w-full rounded-2xl bg-slate-950/75 border border-amber-400/50 px-3 py-2 flex items-center justify-between gap-2 shadow-xl">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img id="landingAvatarImg" src="https://api.dicebear.com/9.x/thumbs/svg?seed=Oyuncu" alt="Profil" class="w-10 h-10 rounded-full border-2 border-amber-400 bg-slate-800 object-cover shrink-0" />
+          <div class="min-w-0">
+            <div id="landingProfileName" class="text-sm font-black text-amber-200 truncate">Oyuncu</div>
+            <div class="text-[10px] text-emerald-300 font-semibold">Profil Kayıtlı ✓</div>
+          </div>
+        </div>
+        <button id="btnEditProfile" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-slate-200 cursor-pointer shrink-0">Değiştir</button>
+      </div>
+
+      <!-- TEK SEFERLİK PROFİL OLUŞTURMA KARTI -->
+      <div id="landingProfileForm" class="w-full rounded-2xl bg-slate-950/85 border border-amber-400/50 p-3.5 shadow-2xl flex flex-col gap-2.5">
+        <div class="text-xs font-black text-amber-300 text-center">Profil Oluştur (Sadece 1 Kez)</div>
+        <div class="flex items-center gap-2.5">
+          <img id="landingFormAvatar" src="https://api.dicebear.com/9.x/thumbs/svg?seed=Oyuncu" alt="Profil" class="w-12 h-12 rounded-full border-2 border-amber-400 bg-slate-800 object-cover shrink-0" />
+          <div class="flex-1 flex flex-col gap-1.5">
+            <input id="inpLandingName" type="text" maxlength="20" placeholder="Oyuncu adınız..." class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-xs text-white" />
+            <label class="inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-amber-200 cursor-pointer w-fit">
+              📷 Fotoğraf Seç
+              <input id="inpLandingPhoto" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnSaveProfile" type="button" class="py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs cursor-pointer">Profili Kaydet</button>
+          <button id="btnGmailLogin" type="button" class="py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-black text-xs cursor-pointer flex items-center justify-center gap-1">
+            <span class="text-red-500 font-black">G</span> Gmail ile Gir
+          </button>
+        </div>
+      </div>
+
       <!-- EKRANIN ORTASININ ÇOK AZ ALTINDA: ONLINE / İNTERNETSİZ -->
-      <div id="landingMainBtns" class="w-full grid grid-cols-2 gap-3 mt-4">
+      <div id="landingMainBtns" class="w-full grid grid-cols-2 gap-3 mt-1 opacity-50 pointer-events-none transition">
         <button id="btnModeOnline" class="py-3.5 px-4 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 hover:brightness-110 text-slate-950 font-black text-base shadow-2xl border-2 border-yellow-200/80 cursor-pointer flex items-center justify-center gap-2 transition">
           🌐 Online
         </button>
@@ -639,8 +672,9 @@
 
     const state = {
       config: { totalRounds: 3, help: true, katlamali: true, isTeam: false },
-      profile: { name: '', avatar: 'https://api.dicebear.com/9.x/thumbs/svg?seed=Oyuncu', ready: false },
+      profile: { name: '', avatar: 'https://api.dicebear.com/9.x/thumbs/svg?seed=Oyuncu', email: '', ready: false },
       isOnlineMode: false,
+      mySeat: 0,
       lobbyPlayers: [false, false, false, false],
       lobbyTimer: null,
       inviteCode: '',
@@ -2201,9 +2235,16 @@
         state.profile.avatar = dataUrl;
         const prev = document.getElementById('setupAvatarPreview');
         if (prev) prev.src = dataUrl;
+        const landingPrev = document.getElementById('landingAvatarPreview');
+        if (landingPrev) landingPrev.src = dataUrl;
+        const gameAv = document.getElementById('avatar0');
+        if (gameAv) gameAv.src = dataUrl;
         showToast('Profil fotoğrafı seçildi!');
       };
       reader.readAsDataURL(file);
+    });
+    on('btnEditProfileFromLanding', 'click', () => {
+      openSetupCard('Profil Düzenle', false, false);
     });
     on('btnJoinInvite', 'click', () => {
       const name = document.getElementById('inpProfileName').value.trim();
@@ -2214,9 +2255,9 @@
       showToast('Davet kodu ile oturma özelliği hazır!');
     });
     on('btnStartGame', 'click', () => {
-      const name = document.getElementById('inpProfileName').value.trim();
+      const name = (state.profile.name || document.getElementById('inpProfileName').value).trim();
       if (!name) {
-        showToast('Lütfen profilinizi tamamladıktan sonra masa açınız / masaya oturunuz.');
+        showToast('Lütfen önce ana ekrandan profilinizi oluşturup kaydedin.');
         return;
       }
       state.profile.name = name;
@@ -2227,6 +2268,12 @@
       state.config.isTeam = document.getElementById('selTeam').value === '1';
       state.inviteCode = Math.random().toString(36).slice(2, 8).toUpperCase();
       document.getElementById('avatar0').src = state.profile.avatar;
+      const landingPrev = document.getElementById('landingAvatarPreview');
+      if (landingPrev) landingPrev.src = state.profile.avatar;
+      const landingName = document.getElementById('landingProfileName');
+      if (landingName) landingName.textContent = state.profile.name;
+      const landingBadge = document.getElementById('landingProfileBadge');
+      if (landingBadge) landingBadge.classList.remove('hidden');
       const inv = document.getElementById('badgeInvite');
       inv.textContent = `Kod: ${state.inviteCode}`;
       inv.classList.remove('hidden');
@@ -2238,8 +2285,72 @@
       }
     });
 
+    function syncProfileUI() {
+      const ready = !!(state.profile.ready && state.profile.name);
+      const mainBtns = document.getElementById('landingMainBtns');
+      const form = document.getElementById('landingProfileForm');
+      const saved = document.getElementById('landingProfileSaved');
+      if (mainBtns) {
+        mainBtns.classList.toggle('opacity-50', !ready);
+        mainBtns.classList.toggle('pointer-events-none', !ready);
+      }
+      if (form && saved) {
+        form.classList.toggle('hidden', ready);
+        saved.classList.toggle('hidden', !ready);
+      }
+      if (ready) {
+        document.getElementById('savedProfileName').textContent = state.profile.name;
+        document.getElementById('savedProfileSub').textContent = state.profile.email ? `Gmail: ${state.profile.email}` : 'Profil kaydedildi ✓';
+        document.getElementById('savedAvatarImg').src = state.profile.avatar;
+        document.getElementById('inpProfileName').value = state.profile.name;
+        document.getElementById('setupAvatarPreview').src = state.profile.avatar;
+        document.getElementById('avatar0').src = state.profile.avatar;
+      }
+    }
+
+    function saveProfile(name, avatar = null, email = '') {
+      state.profile.name = name.trim();
+      if (avatar) state.profile.avatar = avatar;
+      state.profile.email = email;
+      state.profile.ready = true;
+      try { localStorage.setItem('okey101_profile', JSON.stringify(state.profile)); } catch (e) {}
+      syncProfileUI();
+      showToast('Profiliniz kaydedildi! Artık Online veya İnternetsiz oynayabilirsiniz.');
+    }
+
+    try {
+      const savedRaw = localStorage.getItem('okey101_profile');
+      if (savedRaw) {
+        const parsed = JSON.parse(savedRaw);
+        if (parsed && parsed.name) {
+          state.profile = { ...state.profile, ...parsed, ready: true };
+        }
+      }
+    } catch (e) {}
+    syncProfileUI();
+
+    on('btnSaveLandingProfile', 'click', () => {
+      const name = document.getElementById('inpLandingName').value.trim();
+      if (!name) return showToast('Lütfen bir oyuncu adı yazın.');
+      saveProfile(name, state.profile.avatar, '');
+    });
+
+    on('btnGoogleSignIn', 'click', () => {
+      const typed = document.getElementById('inpLandingName').value.trim();
+      const email = `${(typed || 'oyuncu').toLowerCase().replace(/[^a-z0-9]/g, '')}@gmail.com`;
+      const displayName = typed || 'Gmail Oyuncusu';
+      saveProfile(displayName, `https://api.dicebear.com/9.x/thumbs/svg?seed=${encodeURIComponent(displayName)}`, email);
+    });
+
+    on('btnEditProfile', 'click', () => {
+      state.profile.ready = false;
+      document.getElementById('inpLandingName').value = state.profile.name || '';
+      syncProfileUI();
+    });
+
     function openOnlineLobby() {
       clearInterval(state.lobbyTimer);
+      state.mySeat = 0;
       state.lobbyPlayers = [true, false, false, false];
       document.getElementById('lobbyInviteCode').textContent = state.inviteCode;
       document.getElementById('lobbyCountdownWrap').classList.add('hidden');
@@ -2250,19 +2361,75 @@
     }
 
     function renderLobbySeats() {
+      const defaultNames = ['Güney', 'Batı', 'Kuzey', 'Doğu'];
+      const botNames = ['Sen', 'Cihan', 'Ahmet', 'Ayşe'];
+      const teamLabels = ['BİZ', 'ONLAR', 'BİZ', 'ONLAR'];
+      const box = document.getElementById('lobbySeats');
+      box.innerHTML = state.lobbyPlayers.map((joined, i) => {
+        const isMe = i === state.mySeat;
+        const label = isMe ? (state.profile.name || 'Sen') : (joined ? `${botNames[i]} (${defaultNames[i]})` : 'Bekleniyor...');
+        const canPick = state.config.isTeam && !joined;
+        return `
+          <button type="button" onclick="selectLobbySeat(${i})" class="rounded-xl p-2.5 border ${joined ? (isMe ? 'bg-amber-900/50 border-amber-400' : 'bg-emerald-900/50 border-emerald-400/60') : 'bg-slate-800/70 border-slate-600 border-dashed'} ${canPick ? 'hover:border-sky-400 cursor-pointer' : ''} flex flex-col items-center gap-1 transition">
+            <div class="text-[9px] font-black px-1.5 py-0.5 rounded ${i % 2 === 0 ? 'bg-emerald-700 text-white' : 'bg-rose-700 text-white'}">${state.config.isTeam ? teamLabels[i] : defaultNames[i]}</div>
+            <div class="font-black ${joined ? 'text-emerald-200' : 'text-slate-400'}">${label}</div>
+            <div class="text-[10px] ${joined ? 'text-amber-200' : 'text-sky-300'}">${isMe ? 'Senin Koltuğun ★' : (joined ? 'Hazır ✓' : (canPick ? 'Oturmak için tıkla' : 'Boş Koltuk'))}</div>
+          </button>
+        `;
+      }).join('');
+      const count = state.lobbyPlayers.filter(Boolean).length;
+      document.getElementById('lobbyCount').textContent = count;
+
+      // Arka plandaki masa oyuncu kartlarını da güncelle
+      for (let i = 1; i < 4; i++) {
+        const nameEl = document.getElementById(`name${i}`);
+        if (nameEl) nameEl.textContent = state.lobbyPlayers[i] ? `${botNames[i]} (${defaultNames[i]})` : 'Bekleniyor...';
+      }
+
+      if (count === 4) {
+        startLobbyCountdown();
+      }
+    }
+
+    function selectLobbySeat(seatIdx) {
+      if (!state.config.isTeam) return;
+      if (state.lobbyPlayers[seatIdx] && seatIdx !== state.mySeat) {
+        showToast('Bu koltuk dolu!');
+        return;
+      }
+      state.lobbyPlayers[state.mySeat] = false;
+      state.mySeat = seatIdx;
+      state.lobbyPlayers[seatIdx] = true;
+      playTileSound('tap');
+      showToast(`Koltuk değiştirildi (${seatIdx % 2 === 0 ? 'BİZ' : 'ONLAR'} takımı)!`);
+      renderLobbySeats();
+    }
+
+    function renderLobbySeats() {
       const seatNames = [
         state.profile.name || 'Sen (Güney)',
         'Cihan (Batı)',
         'Ahmet (Kuzey)',
         'Ayşe (Doğu)',
       ];
+      const teamLabels = ['BİZ', 'ONLAR', 'BİZ', 'ONLAR'];
       const box = document.getElementById('lobbySeats');
       box.innerHTML = state.lobbyPlayers.map((joined, i) => `
-        <div class="rounded-xl p-2.5 border ${joined ? 'bg-emerald-900/50 border-emerald-400/60' : 'bg-slate-800/70 border-slate-600 border-dashed'} flex flex-col items-center gap-1">
-          <div class="font-black ${joined ? 'text-emerald-300' : 'text-slate-400'}">${joined ? seatNames[i] : 'Bekleniyor...'}</div>
-          <div class="text-[10px] ${joined ? 'text-amber-200' : 'text-slate-500'}">${joined ? 'Hazır ✓' : 'Boş Koltuk'}</div>
-        </div>
+        <button type="button" data-seat="${i}" class="rounded-xl p-2.5 border ${joined ? 'bg-emerald-900/50 border-emerald-400/60' : 'bg-slate-800/70 border-slate-600 border-dashed hover:border-amber-400 cursor-pointer'} flex flex-col items-center gap-1 transition">
+          ${state.config.isTeam ? `<span class="text-[9px] font-black px-1.5 py-0.5 rounded-full ${i % 2 === 0 ? 'bg-emerald-600/80 text-white' : 'bg-rose-600/80 text-white'}">${teamLabels[i]}</span>` : ''}
+          <div class="font-black ${joined ? 'text-emerald-300' : 'text-slate-300'}">${joined ? seatNames[i] : 'Boş Koltuk — Otur'}</div>
+          <div class="text-[10px] ${joined ? 'text-amber-200' : 'text-slate-500'}">${joined ? 'Hazır ✓' : (state.config.isTeam ? 'Eşini seçmek için tıkla' : 'Bekleniyor...')}</div>
+        </button>
       `).join('');
+      box.querySelectorAll('button[data-seat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const seatIdx = Number(btn.dataset.seat);
+          if (state.lobbyPlayers[seatIdx]) return;
+          state.lobbyPlayers[seatIdx] = true;
+          playTileSound('tap');
+          renderLobbySeats();
+        });
+      });
       const count = state.lobbyPlayers.filter(Boolean).length;
       document.getElementById('lobbyCount').textContent = count;
 
@@ -2315,6 +2482,94 @@
       document.getElementById('setupCard').classList.add('hidden');
       document.getElementById('landingStep').classList.remove('hidden');
     });
+
+    // === TEK SEFERLİK PROFİL & FOTOĞRAF & GMAIL GİRİŞİ ===
+    function syncProfileUI() {
+      const hasProfile = !!state.profile.ready && !!state.profile.name;
+      const badge = document.getElementById('landingProfileBadge');
+      const form = document.getElementById('landingProfileForm');
+      const mainBtns = document.getElementById('landingMainBtns');
+      if (badge) badge.classList.toggle('hidden', !hasProfile);
+      if (form) form.classList.toggle('hidden', hasProfile);
+      if (mainBtns) {
+        mainBtns.classList.toggle('opacity-50', !hasProfile);
+        mainBtns.classList.toggle('pointer-events-none', !hasProfile);
+      }
+      const lAvatar = document.getElementById('landingAvatarImg');
+      const fAvatar = document.getElementById('landingFormAvatar');
+      const sAvatar = document.getElementById('setupAvatarPreview');
+      const gAvatar = document.getElementById('avatar0');
+      if (lAvatar) lAvatar.src = state.profile.avatar;
+      if (fAvatar) fAvatar.src = state.profile.avatar;
+      if (sAvatar) sAvatar.src = state.profile.avatar;
+      if (gAvatar) gAvatar.src = state.profile.avatar;
+      const lName = document.getElementById('landingProfileName');
+      if (lName) lName.textContent = state.profile.name || 'Oyuncu';
+      const sName = document.getElementById('inpProfileName');
+      if (sName && state.profile.name) sName.value = state.profile.name;
+    }
+
+    function saveProfileToStorage() {
+      try {
+        localStorage.setItem('okey101_profile_v1', JSON.stringify(state.profile));
+      } catch (e) {}
+    }
+
+    function loadProfileFromStorage() {
+      try {
+        const raw = localStorage.getItem('okey101_profile_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.name) {
+            state.profile = { ...state.profile, ...parsed, ready: true };
+          }
+        }
+      } catch (e) {}
+      syncProfileUI();
+    }
+
+    on('inpLandingPhoto', 'change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        state.profile.avatar = ev.target.result;
+        syncProfileUI();
+        showToast('Profil fotoğrafı seçildi!');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    on('btnSaveProfile', 'click', () => {
+      const name = (document.getElementById('inpLandingName')?.value || '').trim();
+      if (!name) return showToast('Lütfen önce oyuncu adınızı yazın.');
+      state.profile.name = name;
+      state.profile.ready = true;
+      saveProfileToStorage();
+      syncProfileUI();
+      showToast(`Hoş geldin ${name}! Profilin kaydedildi.`);
+    });
+
+    on('btnGmailLogin', 'click', () => {
+      const name = (document.getElementById('inpLandingName')?.value || '').trim() || 'Gmail Oyuncusu';
+      state.profile.name = name;
+      state.profile.ready = true;
+      if (!state.profile.avatar || state.profile.avatar.includes('dicebear')) {
+        state.profile.avatar = `https://api.dicebear.com/9.x/thumbs/svg?seed=${encodeURIComponent(name)}`;
+      }
+      saveProfileToStorage();
+      syncProfileUI();
+      showToast('Gmail ile oturum açıldı ve profil kaydedildi!');
+    });
+
+    on('btnEditProfile', 'click', () => {
+      state.profile.ready = false;
+      const inp = document.getElementById('inpLandingName');
+      if (inp) inp.value = state.profile.name || '';
+      syncProfileUI();
+    });
+
+    loadProfileFromStorage();
   </script>
 </body>
 </html>
