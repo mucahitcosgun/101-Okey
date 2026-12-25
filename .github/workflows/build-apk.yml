@@ -45,6 +45,10 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Force Landscape Orientation
+        run: |
+          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="sensorLandscape"/g' android/app/src/main/AndroidManifest.xml
+
       - name: Build Debug APK
         run: |
           cd android
