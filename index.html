@@ -7,6 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { box-sizing: border-box; user-select: none; }
+    input, textarea { user-select: text; -webkit-user-select: text; }
     html, body {
       margin: 0;
       width: 100vw;
@@ -17,12 +18,11 @@
       font-family: system-ui, -apple-system, sans-serif;
     }
 
-    /* Alt ıstaka eni +1/10 (164px -> 180px) */
     .stage {
       width: 100%;
       height: 100dvh;
       display: grid;
-      grid-template-rows: 46px minmax(0, 1fr) 180px;
+      grid-template-rows: 46px minmax(0, 1fr) 182px;
       gap: 6px;
       padding: 6px 8px;
     }
@@ -54,8 +54,8 @@
       background: linear-gradient(180deg, #1e293b, #0f172a);
       border: 1.5px solid #cbd5e1;
       border-radius: 999px;
-      padding: 3px 12px;
-      font-size: 11px;
+      padding: 3px 14px;
+      font-size: 12px;
       font-weight: 800;
     }
     .north-card.active {
@@ -63,7 +63,6 @@
       box-shadow: 0 0 0 2px #facc15, 0 0 12px rgba(250, 204, 21, 0.65);
     }
 
-    /* 2x Büyük & Çevresi Parlak Butonlar */
     .tbtn {
       background: linear-gradient(180deg, #3b82f6, #1d4ed8);
       border: 1.5px solid #bae6fd;
@@ -74,9 +73,7 @@
       font-weight: 900;
       cursor: pointer;
       box-shadow: 0 0 12px rgba(56, 189, 248, 0.65), 0 2px 0 #1e3a8a;
-      transition: transform 0.1s ease, box-shadow 0.15s ease;
     }
-    .tbtn:hover { box-shadow: 0 0 18px rgba(125, 211, 252, 0.95), 0 2px 0 #1e3a8a; }
     .tbtn:active { transform: translateY(1px); }
 
     .tbtn-gold {
@@ -89,9 +86,7 @@
       font-weight: 900;
       cursor: pointer;
       box-shadow: 0 0 14px rgba(250, 204, 21, 0.85), 0 2px 0 #854d0e;
-      transition: transform 0.1s ease, box-shadow 0.15s ease;
     }
-    .tbtn-gold:hover { box-shadow: 0 0 20px rgba(254, 240, 138, 1), 0 2px 0 #854d0e; }
     .tbtn-gold:active { transform: translateY(1px); }
 
     .top-btn {
@@ -107,7 +102,6 @@
       white-space: nowrap;
     }
 
-    /* Orta gövde: Batı | 2/3 Merkez Masa | Doğu */
     .mid {
       min-height: 0;
       display: grid;
@@ -151,12 +145,11 @@
       font-weight: 900;
     }
 
-    /* 2/3 Merkez Alan */
     .center-grid {
       min-height: 0;
       width: 100%;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 74px 124px;
+      grid-template-columns: minmax(0, 1fr) 78px 124px;
       gap: 6px;
     }
 
@@ -248,7 +241,7 @@
       font-size: 9px;
       font-weight: 900;
       border-radius: 4px;
-      padding: 2px 2px;
+      padding: 2px;
       border: 1px solid rgba(255,255,255,0.22);
     }
     .card-pile {
@@ -269,6 +262,23 @@
       background: linear-gradient(145deg, #1d4ed8, #0f172a);
       border-color: #93c5fd;
       color: #fde047;
+    }
+
+    /* Büyük & Belirgin Anlık Toplam Levhası */
+    .big-sum-board {
+      width: 100%;
+      background: linear-gradient(180deg, #0f172a, #1e293b);
+      border: 2px solid #facc15;
+      border-radius: 8px;
+      padding: 4px 4px;
+      text-align: center;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.55);
+    }
+    .big-sum-num {
+      font-size: 18px;
+      font-weight: 900;
+      color: #fde047;
+      line-height: 1;
     }
 
     .pairs-box {
@@ -297,25 +307,39 @@
       cursor: pointer;
     }
 
-    /* Alt Kısım: Istaka sağdan ve soldan 1/5 küçük (width: 80%), eni +1/10 */
+    /* Koyu lacivert şerit ÇİFT/SERİ DİZ butonları hizasında (%80) sonlanır */
     .south-wrap {
       display: grid;
-      grid-template-rows: 42px minmax(0, 1fr);
+      grid-template-rows: 44px minmax(0, 1fr);
       gap: 5px;
       align-items: center;
       justify-items: center;
     }
     .south-bar {
-      width: 96%;
+      width: 80%;
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       gap: 8px;
-      background: rgba(8, 23, 44, 0.88);
+      background: rgba(8, 23, 44, 0.92);
       border: 1.5px solid rgba(125, 211, 252, 0.55);
       border-radius: 10px;
       padding: 3px 10px;
       overflow-x: auto;
+    }
+    .rack-total-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(180deg, #1e293b, #020617);
+      border: 2px solid #facc15;
+      border-radius: 10px;
+      padding: 4px 12px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #fde047;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.65);
+      white-space: nowrap;
     }
     .rack-frame {
       width: 80%;
@@ -403,7 +427,7 @@
 </head>
 <body>
   <div class="stage">
-    <!-- ÜST BAR: Sol bilgiler | Kuzey Oyuncu | Skor, Radyo, Sesli Sohbet, Mesaj, Destek -->
+    <!-- ÜST BAR -->
     <header class="topbar">
       <div class="flex items-center gap-1.5 min-w-0">
         <span class="tag">By MeGa</span>
@@ -414,7 +438,6 @@
 
       <div id="playerCard2" class="north-card">
         <span id="name2">Ahmet (Kuzey)</span>
-        <span class="text-amber-300">• <span id="count2">21</span>t</span>
         <span id="score2" class="score-pill">0</span>
         <span id="radioSeat2" class="text-[9px] text-emerald-300">📻</span>
       </div>
@@ -428,21 +451,20 @@
       </div>
     </header>
 
-    <!-- ORTA MASA: BATI | 2/3 MERKEZ | DOĞU -->
+    <!-- ORTA MASA -->
     <main class="mid">
       <div class="wing">
         <div class="wing-top">
           <div id="discardSlot1" class="discard-slot" title="Soldan Çek"></div>
           <span id="score1" class="score-pill">0</span>
         </div>
-        <div id="playerCard1" class="name-rail">Cihan (Batı) • <span id="count1">21</span>t</div>
+        <div id="playerCard1" class="name-rail">Cihan (Batı)</div>
         <div class="wing-bot">
           <div id="discardSlot2" class="discard-slot" title="Kuzey"></div>
           <span id="radioSeat1" class="text-[9px] font-bold text-amber-200">📻</span>
         </div>
       </div>
 
-      <!-- 2/3 MERKEZ ALAN -->
       <section class="center-grid">
         <div class="board-col">
           <div class="col-header" id="colHeader13"></div>
@@ -467,8 +489,10 @@
             <span id="deckCount" class="text-sm font-black">0</span>
           </button>
 
-          <div class="text-[9px] font-black text-amber-200 text-center">
-            <span id="lblOpenSum">0</span>/101 • <span id="lblPairCount">0</span>Ç
+          <div class="big-sum-board">
+            <div class="text-[8px] font-bold text-slate-300 uppercase">Toplam</div>
+            <div id="bigOpenSum" class="big-sum-num">0</div>
+            <div class="text-[9px] font-bold text-emerald-300"><span id="lblPairCount">0</span> Çift</div>
           </div>
         </div>
 
@@ -483,7 +507,7 @@
           <div id="discardSlot3" class="discard-slot" title="Doğu"></div>
           <span id="score3" class="score-pill">0</span>
         </div>
-        <div id="playerCard3" class="name-rail">Ayşe (Doğu) • <span id="count3">21</span>t</div>
+        <div id="playerCard3" class="name-rail">Ayşe (Doğu)</div>
         <div class="wing-bot">
           <div id="discardSlot0" class="discard-slot" title="Sağa At"></div>
           <span id="radioSeat3" class="text-[9px] font-bold text-amber-200">📻</span>
@@ -491,11 +515,13 @@
       </div>
     </main>
 
-    <!-- ALT KISIM: 2x Büyük & Parlak Butonlar + %80 Genişlikli & +1/10 Enli Istaka -->
+    <!-- ALT KISIM -->
     <footer class="south-wrap">
       <div class="south-bar">
-        <span id="playerCard0" class="px-3 py-1 rounded-full bg-slate-950/90 border border-amber-300/70 text-xs font-bold text-amber-200 whitespace-nowrap">
-          <span id="name0">Sen (Güney)</span> • <span id="count0">22</span>t • <span id="score0">0</span>p
+        <span id="playerCard0" class="rack-total-pill" title="Anlık Per Toplamı">
+          <span>TOPLAM:</span>
+          <span id="lblOpenSum">0</span>
+          <span class="text-xs text-slate-300">/ 101</span>
         </span>
         <span id="turnBanner" class="tag">Hazırlanıyor...</span>
         <div class="flex items-center gap-2 shrink-0">
@@ -526,7 +552,7 @@
   <div id="dragGhost" class="drag-ghost hidden"></div>
   <div id="toast" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-[150] px-4 py-1.5 rounded-full bg-slate-950 border border-amber-300 text-xs font-bold text-amber-200 opacity-0 pointer-events-none transition-opacity"></div>
 
-  <!-- MODALLAR -->
+  <!-- RADYO MODALI (SABİTLENDİ) -->
   <div id="radioModal" class="hidden fixed inset-0 z-[160] bg-black/75 flex items-center justify-center p-3">
     <div class="bg-slate-900 border border-amber-400/50 rounded-2xl max-w-lg w-full p-4 flex flex-col gap-3">
       <div class="flex items-center justify-between">
@@ -551,6 +577,23 @@
         </label>
       </div>
       <div id="radioSeatsList" class="grid grid-cols-2 gap-1.5 text-[11px]"></div>
+    </div>
+  </div>
+
+  <!-- AKTİF MESAJLAŞMA MODALI (MOBİL KLAVYE UYUMLU) -->
+  <div id="chatModal" class="hidden fixed inset-0 z-[170] bg-black/75 flex items-end sm:items-center justify-center p-2 sm:p-4">
+    <div class="bg-slate-900 border-2 border-sky-400/60 rounded-2xl w-full max-w-md max-h-[75dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950 border-b border-slate-800">
+        <h2 class="text-sm font-black text-sky-300">💬 Masa Sohbeti</h2>
+        <button id="btnCloseChat" class="top-btn">Kapat</button>
+      </div>
+      <div id="chatMessages" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs min-h-[160px] max-h-[45dvh]">
+        <div class="bg-slate-800/80 rounded-lg px-2.5 py-1.5 text-slate-200"><b class="text-amber-300">Sistem:</b> Masaya hoş geldiniz.</div>
+      </div>
+      <form id="chatForm" class="flex items-center gap-2 p-2.5 bg-slate-950 border-t border-slate-800">
+        <input id="chatInput" type="text" enterkeyhint="send" autocomplete="off" placeholder="Mesajınızı yazın..." class="flex-1 bg-slate-800 border border-slate-600 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-sky-400" />
+        <button type="submit" class="tbtn-gold px-4 py-2">Gönder</button>
+      </form>
     </div>
   </div>
 
@@ -631,6 +674,7 @@
 
     const showToast = (m) => { const el = document.getElementById('toast'); el.textContent = m; el.style.opacity = '1'; clearTimeout(showToast._t); showToast._t = setTimeout(() => el.style.opacity = '0', 2200); };
     const isRealOkey = (t) => t && !t.isFake && t.color === state.okeyDef.color && t.num === state.okeyDef.num;
+    // Sahte okey her zaman gerçek okeyin rengini ve sayı değerini taşır
     const effTile = (t) => !t ? null : (t.isFake ? { color: state.okeyDef.color, num: state.okeyDef.num, isFake: true } : { color: t.color, num: t.num, isFake: false });
 
     function pushUndo() {
@@ -688,19 +732,17 @@
       if (starter !== 0) setTimeout(() => runBot(starter), 650);
     }
 
-    // Düzeltilmiş seri/set çözümleyici (gerçek ve sahte okey destekli)
+    // Okey bulunduğu yerin sayı değerini, sahte okey ise okeyin sayı değerini alır
     function getMeldInfo(tiles) {
       if (!tiles || tiles.length < 3) return null;
-      const normals = tiles.filter(t => !isRealOkey(t) && !t.isFake).map(effTile);
-      const fakes = tiles.filter(t => t.isFake).length;
-      if (tiles.length <= 4 && normals.length + fakes === tiles.length) {
-        const num = normals.length ? normals[0].num : state.okeyDef.num;
-        const cols = new Set(normals.map(x => x.color));
-        if (normals.every(x => x.num === num) && cols.size === normals.length) {
+      const nonJokers = tiles.filter(t => !isRealOkey(t)).map(effTile);
+      if (nonJokers.length > 0 && tiles.length <= 4) {
+        const num = nonJokers[0].num;
+        const cols = new Set(nonJokers.map(x => x.color));
+        if (nonJokers.every(x => x.num === num) && cols.size === nonJokers.length) {
           return { type: 'set', sum: num * tiles.length, num };
         }
       }
-      const nonJokers = tiles.filter(t => !isRealOkey(t)).map(effTile);
       if (nonJokers.length > 0 && tiles.length <= 13) {
         const color = nonJokers[0].color;
         if (nonJokers.every(x => x.color === color)) {
@@ -741,7 +783,8 @@
       const rack = state.players[0].rack, used = new Set(), pairs = [], normals = [], jokers = [];
       for (let i = 0; i < RACK_SLOTS; i++) {
         const t = rack[i]; if (!t) continue;
-        if (isRealOkey(t) || t.isFake) jokers.push({ slot: i, tile: t }); else normals.push({ slot: i, tile: t, eff: effTile(t) });
+        if (isRealOkey(t)) jokers.push({ slot: i, tile: t });
+        else normals.push({ slot: i, tile: t, eff: effTile(t) });
       }
       for (let i = 0; i < normals.length; i++) {
         if (used.has(normals[i].slot)) continue;
@@ -753,6 +796,14 @@
       }
       for (const it of normals) if (!used.has(it.slot) && jokers.length) { used.add(it.slot); pairs.push({ items: [it, jokers.pop()] }); }
       return pairs;
+    }
+
+    function updateTotals() {
+      const sum = getRackGroups().reduce((s, g) => s + g.sum, 0);
+      const pairs = findRackPairs().length;
+      document.getElementById('lblOpenSum').textContent = sum;
+      document.getElementById('bigOpenSum').textContent = sum;
+      document.getElementById('lblPairCount').textContent = pairs;
     }
 
     function placeWithGap(groups, singles) {
@@ -779,7 +830,7 @@
       pushUndo();
       const tiles = state.players[0].rack.filter(Boolean), used = new Set(), groups = [];
       const byC = {}; COLORS.forEach(c => byC[c] = []);
-      tiles.forEach((t, i) => { if (!isRealOkey(t) && !t.isFake) byC[t.color].push({ i, t, num: t.num }); });
+      tiles.forEach((t, i) => { if (!isRealOkey(t)) { const e = effTile(t); byC[e.color].push({ i, t, num: e.num }); } });
       for (const c of COLORS) {
         const list = byC[c].sort((a, b) => a.num - b.num);
         let run = [];
@@ -795,8 +846,10 @@
       for (let n = 1; n <= 13; n++) {
         const seen = new Set(), set = [];
         tiles.forEach((t, i) => {
-          if (used.has(i) || isRealOkey(t) || t.isFake || t.num !== n || seen.has(t.color)) return;
-          seen.add(t.color); set.push({ i, t });
+          if (used.has(i) || isRealOkey(t)) return;
+          const e = effTile(t);
+          if (e.num !== n || seen.has(e.color)) return;
+          seen.add(e.color); set.push({ i, t });
         });
         if (set.length >= 3) { groups.push(set.map(z => z.t)); set.forEach(z => used.add(z.i)); }
       }
@@ -811,11 +864,12 @@
       pushUndo();
       const tiles = state.players[0].rack.filter(Boolean), used = new Set(), groups = [];
       for (let i = 0; i < tiles.length; i++) {
-        if (used.has(i) || isRealOkey(tiles[i]) || tiles[i].isFake) continue;
+        if (used.has(i) || isRealOkey(tiles[i])) continue;
+        const ei = effTile(tiles[i]);
         for (let j = i + 1; j < tiles.length; j++) {
-          if (!used.has(j) && !isRealOkey(tiles[j]) && !tiles[j].isFake && tiles[i].color === tiles[j].color && tiles[i].num === tiles[j].num) {
-            used.add(i); used.add(j); groups.push([tiles[i], tiles[j]]); break;
-          }
+          if (used.has(j) || isRealOkey(tiles[j])) continue;
+          const ej = effTile(tiles[j]);
+          if (ei.color === ej.color && ei.num === ej.num) { used.add(i); used.add(j); groups.push([tiles[i], tiles[j]]); break; }
         }
       }
       const singles = tiles.filter((_, i) => !used.has(i));
@@ -831,15 +885,12 @@
       const eff = effTile(t);
       if (info.type === 'set') {
         if (m.tiles.length >= 4) return false;
-        if (t.isFake) return true;
-        const cols = new Set(m.tiles.filter(x => !isRealOkey(x) && !x.isFake).map(x => x.color));
+        const cols = new Set(m.tiles.filter(x => !isRealOkey(x)).map(x => effTile(x).color));
         return eff.num === info.num && !cols.has(eff.color);
       }
       if (info.type === 'run') {
-        if (m.tiles.length >= 13) return false;
-        if (t.isFake) return true;
-        if (eff.color !== info.color) return false;
-        const nums = m.tiles.filter(x => !isRealOkey(x) && !x.isFake).map(x => x.num);
+        if (m.tiles.length >= 13 || eff.color !== info.color) return false;
+        const nums = m.tiles.filter(x => !isRealOkey(x)).map(x => effTile(x).num);
         return (eff.num === Math.min(...nums) - 1 && info.start > 1) || (eff.num === Math.max(...nums) + 1 && info.start - 1 + m.tiles.length < 13);
       }
       return false;
@@ -848,9 +899,9 @@
     function insertMeld(m, t) {
       if (!canAddMeld(m, t)) return false;
       const info = getMeldInfo(m.tiles);
-      if (info.type === 'run' && !t.isFake) {
-        const nums = m.tiles.filter(x => !isRealOkey(x) && !x.isFake).map(x => x.num);
-        if (t.num === Math.min(...nums) - 1) { m.tiles.unshift(t); return true; }
+      if (info.type === 'run') {
+        const nums = m.tiles.filter(x => !isRealOkey(x)).map(x => effTile(x).num);
+        if (effTile(t).num === Math.min(...nums) - 1) { m.tiles.unshift(t); return true; }
       }
       m.tiles.push(t); return true;
     }
@@ -858,13 +909,14 @@
     function tileHTML(t, extra = '') {
       if (!t) return '';
       if (state.flippedOkeyIds.has(t.id)) return `<div class="tile flipped ${extra}"><span class="text-[10px] font-black">TERS</span></div>`;
-      if (t.isFake) return `<div class="tile ${extra}"><span class="tile-n text-emerald-700">★</span><span class="text-[8px] font-black text-slate-700">${state.okeyDef.num}</span></div>`;
+      if (t.isFake) return `<div class="tile ${extra}"><span class="tile-n c-${state.okeyDef.color}">★${state.okeyDef.num}</span><span class="tile-dot d-${state.okeyDef.color}"></span></div>`;
       return `<div class="tile ${extra}"><span class="tile-n c-${t.color}">${t.num}</span><span class="tile-dot d-${t.color}"></span></div>`;
     }
     function miniHTML(t, num = null, col = null) {
       if (!t) return '';
-      if (t.isFake) return `<span class="mini text-emerald-700">★</span>`;
-      return `<span class="mini c-${col || t.color}">${num !== null ? num : t.num}</span>`;
+      const e = effTile(t);
+      if (t.isFake) return `<span class="mini c-${e.color}">★${e.num}</span>`;
+      return `<span class="mini c-${col || e.color}">${num !== null ? num : e.num}</span>`;
     }
 
     function renderRack() {
@@ -887,12 +939,13 @@
           cell.innerHTML = `<div class="empty-slot" data-slot="${i}"></div>`;
           cell.firstElementChild.addEventListener('click', () => {
             if (state.selectedSlot !== null && state.selectedSlot !== i) {
-              pushUndo(); [rack[state.selectedSlot], rack[i]] = [rack[i], rack[state.selectedSlot]]; state.selectedSlot = null; renderRack();
+              pushUndo(); [rack[state.selectedSlot], rack[i]] = [rack[i], rack[state.selectedSlot]]; state.selectedSlot = null; renderRack(); updateTotals();
             }
           });
         }
         (i < rowLen ? r0 : r1).appendChild(cell);
       }
+      updateTotals();
     }
 
     function findTarget(x, y) {
@@ -948,7 +1001,7 @@
       const rack = state.players[0].rack, t = rack[slot]; if (!t) return;
       if (state.players[0].opened && state.players[0].openedMode === 'pairs') {
         const eff = effTile(t);
-        const mIdx = rack.findIndex((o, i) => i !== slot && o && (isRealOkey(o) || o.isFake || (effTile(o).color === eff.color && effTile(o).num === eff.num)));
+        const mIdx = rack.findIndex((o, i) => i !== slot && o && (isRealOkey(o) || (effTile(o).color === eff.color && effTile(o).num === eff.num)));
         if (mIdx === -1) { showToast('Eş taş gerekli.'); return; }
         pushUndo(); state.openedPairs.push({ tiles: [t, rack[mIdx]] }); rack[slot] = null; rack[mIdx] = null; state.selectedSlot = null;
         if (!rack.filter(Boolean).length) { finishRound(0); return; }
@@ -966,7 +1019,7 @@
           const info = getMeldInfo(m.tiles);
           if (info?.type === 'set') {
             const sc = Math.min(info.num - 1, 13 - m.tiles.length);
-            m.tiles.forEach((t, i) => { if (sc + i < 13) slots[sc + i] = miniHTML(t, info.num, isRealOkey(t) ? 'black' : t.color); });
+            m.tiles.forEach((t, i) => { if (sc + i < 13) slots[sc + i] = miniHTML(t, info.num, isRealOkey(t) ? 'black' : effTile(t).color); });
           } else if (info?.type === 'run') {
             m.tiles.forEach((t, i) => { const c = info.start - 1 + i; if (c >= 0 && c < 13) slots[c] = miniHTML(t, isRealOkey(t) ? info.start + i : null, isRealOkey(t) ? info.color : null); });
           }
@@ -1003,21 +1056,17 @@
     function renderAll() {
       renderRack(); renderBoards(); renderRadio();
       for (let p = 0; p < 4; p++) {
-        const pl = state.players[p];
-        document.getElementById(`count${p}`).textContent = p === 0 ? pl.rack.filter(Boolean).length : pl.hand.length;
-        document.getElementById(`score${p}`).textContent = state.scores[p];
+        document.getElementById(`score${p}`)?.replaceChildren(document.createTextNode(state.scores[p]));
         document.getElementById(`playerCard${p}`)?.classList.toggle('active', state.turn === p);
       }
-      document.getElementById('name0').textContent = state.profile.name;
       document.getElementById('indicatorBox').innerHTML = miniHTML(state.indicator);
       document.getElementById('deckCount').textContent = state.deck.length;
       document.getElementById('badgeRound').textContent = `El ${state.round}/${state.config.totalRounds}`;
       document.getElementById('infoRound').textContent = `${state.round}/${state.config.totalRounds} El`;
       document.getElementById('turnBanner').textContent = state.turn === 0 ? (state.phase === 'draw' ? 'Taş Çekin' : 'Açın / Atın') : `Sıra: ${state.players[state.turn].name}`;
       [0, 1, 2, 3].forEach(i => { const top = state.discards[i][state.discards[i].length - 1]; document.getElementById(`discardSlot${i}`).innerHTML = top ? miniHTML(top) : ''; });
-      document.getElementById('lblOpenSum').textContent = getRackGroups().reduce((s, g) => s + g.sum, 0);
-      document.getElementById('lblPairCount').textContent = findRackPairs().length;
       document.getElementById('btnReturnLeftTile').classList.toggle('hidden', state.drawnFromLeftTileId === null);
+      updateTotals();
     }
 
     function drawCenter() { if (state.turn === 0 && state.phase === 'draw' && state.deck.length) { const e = state.players[0].rack.findIndex(x => x === null); if (e !== -1) { state.undoStack = []; state.players[0].rack[e] = state.deck.pop(); state.phase = 'discard'; renderAll(); } } }
@@ -1093,7 +1142,7 @@
         if (p === w) pts[p] = (nobody ? -202 : -101) * (okeyWin ? 2 : 1);
         else {
           const left = p === 0 ? state.players[0].rack.filter(Boolean) : state.players[p].hand;
-          const base = state.players[p].opened ? left.reduce((s, t) => s + (isRealOkey(t) ? 101 : (t.isFake ? state.okeyDef.num : t.num)), 0) : 202;
+          const base = state.players[p].opened ? left.reduce((s, t) => s + (isRealOkey(t) ? 101 : effTile(t).num), 0) : 202;
           pts[p] = base * (state.players[p].openedMode === 'pairs' ? 2 : 1) * mult;
         }
         state.scores[p] += pts[p];
@@ -1140,9 +1189,31 @@
     on('rngRadioVol', 'input', e => { state.radioVolume = e.target.value / 100; document.getElementById('radioAudioPlayer').volume = state.radioVolume; document.getElementById('lblRadioVol').textContent = `${e.target.value}%`; });
     on('rngVoiceVol', 'input', e => { state.voiceVolume = e.target.value / 100; document.getElementById('lblVoiceVol').textContent = `${e.target.value}%`; });
     on('btnVoice', 'click', () => openInfo('🎙 Sesli Sohbet', `Sesli sohbet seviyesi: <b>${Math.round(state.voiceVolume*100)}%</b><br/>Radyo sesi: <b>${Math.round(state.radioVolume*100)}%</b>`));
-    on('btnChat', 'click', () => openInfo('💬 Mesaj', 'Masa içi hızlı mesajlar burada yer alacak.'));
     on('btnSupport', 'click', () => openInfo('☕ By MeGa Destek', 'Reklamsız ve çipsiz tasarım. İsteğe bağlı kahve desteği ile geliştirmeye katkı sağlayabilirsin.'));
     on('btnCloseInfo', 'click', () => document.getElementById('infoModal').classList.add('hidden'));
+
+    // Aktif Mesajlaşma (telefonda tıklanınca klavye çıkar)
+    on('btnChat', 'click', () => {
+      document.getElementById('chatModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('chatInput').focus(), 100);
+    });
+    on('btnCloseChat', 'click', () => document.getElementById('chatModal').classList.add('hidden'));
+    on('chatForm', 'submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('chatInput');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const box = document.getElementById('chatMessages');
+      const row = document.createElement('div');
+      row.className = 'bg-sky-900/60 border border-sky-500/40 rounded-lg px-2.5 py-1.5 text-white';
+      row.innerHTML = `<b class="text-sky-300">${state.profile.name}:</b> `;
+      row.appendChild(document.createTextNode(txt));
+      box.appendChild(row);
+      box.scrollTop = box.scrollHeight;
+      inp.value = '';
+      inp.focus();
+    });
+
     on('btnUndo', 'click', undo);
     on('btnFullscreen', 'click', () => document.documentElement.requestFullscreen?.().catch(() => {}));
     on('btnDrawCenter', 'click', drawCenter); on('btnDrawTile', 'click', drawCenter);
