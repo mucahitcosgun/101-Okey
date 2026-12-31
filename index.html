@@ -68,8 +68,8 @@
       border: 1.5px solid #bae6fd;
       color: #fff;
       border-radius: 9px;
-      padding: 6px 14px;
-      font-size: 13px;
+      padding: 5px 12px;
+      font-size: 12px;
       font-weight: 900;
       cursor: pointer;
       box-shadow: 0 0 12px rgba(56, 189, 248, 0.65), 0 2px 0 #1e3a8a;
@@ -81,8 +81,8 @@
       border: 1.5px solid #fef9c3;
       color: #0f172a;
       border-radius: 9px;
-      padding: 6px 16px;
-      font-size: 13px;
+      padding: 5px 14px;
+      font-size: 12px;
       font-weight: 900;
       cursor: pointer;
       box-shadow: 0 0 14px rgba(250, 204, 21, 0.85), 0 2px 0 #854d0e;
@@ -140,7 +140,7 @@
       background: linear-gradient(180deg, #2563eb, #1e40af);
       border: 1px solid #bfdbfe;
       border-radius: 999px;
-      padding: 1px 7px;
+      padding: 1px 8px;
       font-size: 10px;
       font-weight: 900;
     }
@@ -264,13 +264,12 @@
       color: #fde047;
     }
 
-    /* Büyük & Belirgin Anlık Toplam Levhası */
     .big-sum-board {
       width: 100%;
       background: linear-gradient(180deg, #0f172a, #1e293b);
       border: 2px solid #facc15;
       border-radius: 8px;
-      padding: 4px 4px;
+      padding: 4px;
       text-align: center;
       box-shadow: 0 0 12px rgba(250, 204, 21, 0.55);
     }
@@ -307,38 +306,40 @@
       cursor: pointer;
     }
 
-    /* Koyu lacivert şerit ÇİFT/SERİ DİZ butonları hizasında (%80) sonlanır */
+    /* Koyu lacivert şerit tam ıstaka çerçevesi hizasında (yan butonlar hariç) */
     .south-wrap {
       display: grid;
-      grid-template-rows: 44px minmax(0, 1fr);
+      grid-template-rows: 42px minmax(0, 1fr);
       gap: 5px;
       align-items: center;
       justify-items: center;
     }
     .south-bar {
-      width: 80%;
+      width: calc(80% - 184px);
+      min-width: 320px;
+      max-width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       background: rgba(8, 23, 44, 0.92);
       border: 1.5px solid rgba(125, 211, 252, 0.55);
       border-radius: 10px;
-      padding: 3px 10px;
+      padding: 3px 8px;
       overflow-x: auto;
     }
     .rack-total-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: linear-gradient(180deg, #1e293b, #020617);
       border: 2px solid #facc15;
-      border-radius: 10px;
-      padding: 4px 12px;
-      font-size: 16px;
+      border-radius: 9px;
+      padding: 3px 10px;
+      font-size: 14px;
       font-weight: 900;
       color: #fde047;
-      box-shadow: 0 0 12px rgba(250, 204, 21, 0.65);
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.65);
       white-space: nowrap;
     }
     .rack-frame {
@@ -427,7 +428,6 @@
 </head>
 <body>
   <div class="stage">
-    <!-- ÜST BAR -->
     <header class="topbar">
       <div class="flex items-center gap-1.5 min-w-0">
         <span class="tag">By MeGa</span>
@@ -451,7 +451,6 @@
       </div>
     </header>
 
-    <!-- ORTA MASA -->
     <main class="mid">
       <div class="wing">
         <div class="wing-top">
@@ -515,16 +514,15 @@
       </div>
     </main>
 
-    <!-- ALT KISIM -->
     <footer class="south-wrap">
       <div class="south-bar">
-        <span id="playerCard0" class="rack-total-pill" title="Anlık Per Toplamı">
-          <span>TOPLAM:</span>
-          <span id="lblOpenSum">0</span>
-          <span class="text-xs text-slate-300">/ 101</span>
+        <span id="playerCard0" class="rack-total-pill" title="Puan / Anlık Per Toplamı">
+          <span>P:</span><span id="score0">0</span>
+          <span class="text-slate-500">|</span>
+          <span>Σ:</span><span id="lblOpenSum">0</span>
         </span>
         <span id="turnBanner" class="tag">Hazırlanıyor...</span>
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 shrink-0">
           <button id="btnOpenMeld" class="tbtn-gold">Eli Aç</button>
           <button id="btnProcessAll" class="tbtn">İşle</button>
           <button id="btnDrawTile" class="tbtn">Çek</button>
@@ -580,7 +578,7 @@
     </div>
   </div>
 
-  <!-- AKTİF MESAJLAŞMA MODALI (MOBİL KLAVYE UYUMLU) -->
+  <!-- AKTİF MESAJLAŞMA MODALI -->
   <div id="chatModal" class="hidden fixed inset-0 z-[170] bg-black/75 flex items-end sm:items-center justify-center p-2 sm:p-4">
     <div class="bg-slate-900 border-2 border-sky-400/60 rounded-2xl w-full max-w-md max-h-[75dvh] flex flex-col overflow-hidden shadow-2xl">
       <div class="flex items-center justify-between px-4 py-2.5 bg-slate-950 border-b border-slate-800">
@@ -674,7 +672,6 @@
 
     const showToast = (m) => { const el = document.getElementById('toast'); el.textContent = m; el.style.opacity = '1'; clearTimeout(showToast._t); showToast._t = setTimeout(() => el.style.opacity = '0', 2200); };
     const isRealOkey = (t) => t && !t.isFake && t.color === state.okeyDef.color && t.num === state.okeyDef.num;
-    // Sahte okey her zaman gerçek okeyin rengini ve sayı değerini taşır
     const effTile = (t) => !t ? null : (t.isFake ? { color: state.okeyDef.color, num: state.okeyDef.num, isFake: true } : { color: t.color, num: t.num, isFake: false });
 
     function pushUndo() {
@@ -732,7 +729,6 @@
       if (starter !== 0) setTimeout(() => runBot(starter), 650);
     }
 
-    // Okey bulunduğu yerin sayı değerini, sahte okey ise okeyin sayı değerini alır
     function getMeldInfo(tiles) {
       if (!tiles || tiles.length < 3) return null;
       const nonJokers = tiles.filter(t => !isRealOkey(t)).map(effTile);
@@ -1192,7 +1188,6 @@
     on('btnSupport', 'click', () => openInfo('☕ By MeGa Destek', 'Reklamsız ve çipsiz tasarım. İsteğe bağlı kahve desteği ile geliştirmeye katkı sağlayabilirsin.'));
     on('btnCloseInfo', 'click', () => document.getElementById('infoModal').classList.add('hidden'));
 
-    // Aktif Mesajlaşma (telefonda tıklanınca klavye çıkar)
     on('btnChat', 'click', () => {
       document.getElementById('chatModal').classList.remove('hidden');
       setTimeout(() => document.getElementById('chatInput').focus(), 100);
